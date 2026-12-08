@@ -30,6 +30,7 @@ PayPulse AI is a modular, microservices-based AI SRE platform for financial infr
 
 ## Documentation
 
+- [Local Setup & Run Guide](file:///Users/shaik/Desktop/DevOpsProjects/PayPulse_AI/docs/local-setup.md)
 - [System Architecture & Service Boundaries](file:///Users/shaik/Desktop/DevOpsProjects/PayPulse_AI/docs/architecture.md)
 - [API Contracts & Endpoint Reference](file:///Users/shaik/Desktop/DevOpsProjects/PayPulse_AI/docs/api-documentation.md)
 - [Security Architecture & Controls](file:///Users/shaik/Desktop/DevOpsProjects/PayPulse_AI/docs/security.md)
