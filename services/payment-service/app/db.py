@@ -40,7 +40,13 @@ async def init_db(target_engine: AsyncEngine | None = None) -> None:
     is_sqlite = str(db_engine.url).startswith("sqlite")
     async with db_engine.begin() as conn:
         if not is_sqlite:
-            await conn.execute(text("CREATE SCHEMA IF NOT EXISTS payments"))
+            exists = (
+                await conn.execute(
+                    text("SELECT 1 FROM information_schema.schemata WHERE schema_name = 'payments'")
+                )
+            ).scalar_one_or_none()
+            if not exists:
+                await conn.execute(text("CREATE SCHEMA IF NOT EXISTS payments"))
         await conn.run_sync(Base.metadata.create_all)
 
 

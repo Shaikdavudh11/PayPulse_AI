@@ -1,0 +1,238 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: paypulse-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-paypulse}
+      POSTGRES_USER: ${POSTGRES_USER:-paypulse_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-paypulse_admin_local}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./database/init/01-schemas-and-roles.sql:/docker-entrypoint-initdb.d/01-schemas-and-roles.sql:ro
+      - ./database/migrations/001_initial_tables.sql:/docker-entrypoint-initdb.d/02-initial-tables.sql:ro
+    networks:
+      - paypulse-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-paypulse_admin} -d ${POSTGRES_DB:-paypulse}"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+  redis:
+    build:
+      context: ./infrastructure/docker
+      dockerfile: redis.Dockerfile
+    image: paypulse/redis:1.0.0
+    container_name: paypulse-redis
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    networks:
+      - paypulse-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  payment-service:
+    build:
+      context: ./services/payment-service
+      dockerfile: Dockerfile
+    image: paypulse/payment-service:1.0.0
+    container_name: paypulse-payment-service
+    restart: unless-stopped
+    expose:
+      - "8001"
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      PAYMENT_DB_URL: ${PAYMENT_DB_URL:-postgresql+asyncpg://paypulse_payment:paypulse_payment_local@postgres:5432/paypulse}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      TELEMETRY_SERVICE_URL: http://telemetry-service:8002
+      PAYMENT_SIMULATOR_SEED: ${PAYMENT_SIMULATOR_SEED:-42}
+      PAYMENT_TELEMETRY_ENABLED: ${PAYMENT_TELEMETRY_ENABLED:-true}
+      AUTO_START_SIMULATOR: "false"
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-change_me_internal_service_token}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - paypulse-net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/ready', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  telemetry-service:
+    build:
+      context: ./services/telemetry-service
+      dockerfile: Dockerfile
+    image: paypulse/telemetry-service:1.0.0
+    container_name: paypulse-telemetry-service
+    restart: unless-stopped
+    expose:
+      - "8002"
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      TELEMETRY_DB_URL: ${TELEMETRY_DB_URL:-postgresql+asyncpg://paypulse_telemetry:paypulse_telemetry_local@postgres:5432/paypulse}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      AI_ENGINE_URL: http://ai-engine:8003
+      ENABLE_STREAM_CONSUMER: "false"
+      AI_TRIGGER_ENABLED: "true"
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-change_me_internal_service_token}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - paypulse-net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/ready', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  ai-engine:
+    build:
+      context: ./services/ai-engine
+      dockerfile: Dockerfile
+    image: paypulse/ai-engine:1.0.0
+    container_name: paypulse-ai-engine
+    restart: unless-stopped
+    expose:
+      - "8003"
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      AI_DB_URL: ${AI_DB_URL:-postgresql+asyncpg://paypulse_ai:paypulse_ai_local@postgres:5432/paypulse}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      TELEMETRY_SERVICE_URL: http://telemetry-service:8002
+      INCIDENT_SERVICE_URL: http://incident-service:8004
+      ENABLE_STREAM_CONSUMER: "false"
+      INCIDENT_TRIGGER_ENABLED: "true"
+      LLM_PROVIDER: ${LLM_PROVIDER:-none}
+      LLM_MODEL: ${LLM_MODEL:-gemini-2.5-flash}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      AI_FALLBACK_ENABLED: "true"
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-change_me_internal_service_token}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      telemetry-service:
+        condition: service_healthy
+    networks:
+      - paypulse-net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8003/ready', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  incident-service:
+    build:
+      context: ./services/incident-service
+      dockerfile: Dockerfile
+    image: paypulse/incident-service:1.0.0
+    container_name: paypulse-incident-service
+    restart: unless-stopped
+    expose:
+      - "8004"
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      INCIDENT_DB_URL: ${INCIDENT_DB_URL:-postgresql+asyncpg://paypulse_incident:paypulse_incident_local@postgres:5432/paypulse}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      PAYMENT_SERVICE_URL: http://payment-service:8001
+      TELEMETRY_SERVICE_URL: http://telemetry-service:8002
+      ENABLE_STREAM_CONSUMER: "false"
+      REQUIRE_HUMAN_APPROVAL: "true"
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-change_me_internal_service_token}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      payment-service:
+        condition: service_healthy
+    networks:
+      - paypulse-net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8004/ready', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  nginx-gateway:
+    build:
+      context: ./infrastructure/nginx
+      dockerfile: Dockerfile
+    image: paypulse/nginx-gateway:1.0.0
+    container_name: paypulse-nginx-gateway
+    restart: unless-stopped
+    ports:
+      - "${GATEWAY_PORT:-8080}:8080"
+    depends_on:
+      payment-service:
+        condition: service_healthy
+      telemetry-service:
+        condition: service_healthy
+      ai-engine:
+        condition: service_healthy
+      incident-service:
+        condition: service_healthy
+    networks:
+      - paypulse-net
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_GATEWAY_URL: ${NEXT_PUBLIC_API_GATEWAY_URL:-http://localhost:8080}
+    image: paypulse/frontend:1.0.0
+    container_name: paypulse-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    environment:
+      NEXT_PUBLIC_API_GATEWAY_URL: ${NEXT_PUBLIC_API_GATEWAY_URL:-http://localhost:8080}
+    depends_on:
+      nginx-gateway:
+        condition: service_healthy
+    networks:
+      - paypulse-net
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/dashboard').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+volumes:
+  pg_data:
+  redis_data:
+
+networks:
+  paypulse-net:
+    driver: bridge
