@@ -34,7 +34,7 @@ See [docs/architecture.md](file:///Users/shaik/Desktop/DevOpsProjects/PayPulse_A
 
 - [x] **Phase 1:** Repository setup, architecture design, API contracts, event schemas, and service boundaries
 - [x] **Phase 2:** Payment Simulation Service (`services/payment-service`)
-- [ ] **Phase 3:** Telemetry Service & Event Processing
+- [x] **Phase 3:** Telemetry Service & Event Processing (`services/telemetry-service`)
 - [ ] **Phase 4:** AI Engine (Anomaly Detection, Correlation, RCA, Runbooks & Fallback)
 - [ ] **Phase 5:** Incident Management Service
 - [ ] **Phase 6:** Frontend SaaS Dashboard
