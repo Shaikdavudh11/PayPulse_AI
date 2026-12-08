@@ -62,3 +62,8 @@ redis_data/
 # Logs
 *.log
 logs/
+
+# Local SQLite dev databases
+*.db
+*.sqlite
+*.sqlite3
