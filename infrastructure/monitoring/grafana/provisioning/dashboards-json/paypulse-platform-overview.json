@@ -1,0 +1,102 @@
+{
+  "title": "PayPulse AI — Platform & SRE Observability",
+  "uid": "paypulse-overview",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Service Availability (Prometheus Up)",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "sum(up{job=~\"payment-service|telemetry-service|ai-engine|incident-service\"})",
+          "legendFormat": "Healthy Services"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Total HTTP Request Rate (req/s)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 6, "y": 0 },
+      "targets": [
+        {
+          "expr": "sum by (service) (rate(http_requests_total[1m]))",
+          "legendFormat": "{{service}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "HTTP 5xx Error Rate by Service",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 6, "x": 18, "y": 0 },
+      "targets": [
+        {
+          "expr": "sum by (service) (rate(http_requests_total{status_code=~\"5..\"}[5m]))",
+          "legendFormat": "{{service}} 5xx"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "API P95 Latency by Service (seconds)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le, service) (rate(http_request_duration_seconds_bucket[5m])))",
+          "legendFormat": "{{service}} p95"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Synthetic Payment Transactions by Status",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        {
+          "expr": "sum by (status) (rate(payment_transactions_total[1m]))",
+          "legendFormat": "{{status}}"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "AI Engine Anomalies Detected & Analysis Duration (P95)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "targets": [
+        {
+          "expr": "sum by (severity) (increase(ai_anomalies_detected_total[15m]))",
+          "legendFormat": "Anomalies ({{severity}})"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(ai_analysis_duration_seconds_bucket[5m])))",
+          "legendFormat": "AI Pipeline P95 (s)"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Active Incidents & Process Memory Utilization",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "targets": [
+        {
+          "expr": "active_incidents_count",
+          "legendFormat": "Active Incidents"
+        },
+        {
+          "expr": "process_resident_memory_bytes / 1024 / 1024",
+          "legendFormat": "{{job}} RSS (MB)"
+        }
+      ]
+    }
+  ]
+}

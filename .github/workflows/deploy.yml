@@ -1,0 +1,41 @@
+name: Targeted Deploy & Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      service:
+        description: "Service to deploy or roll back"
+        required: true
+        type: choice
+        options:
+          - frontend
+          - payment-service
+          - telemetry-service
+          - ai-engine
+          - incident-service
+      image_tag:
+        description: "Immutable Git commit SHA tag (or 'rollback' to undo last rollout)"
+        required: true
+        default: "latest"
+
+jobs:
+  deploy-or-rollback:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Execute targeted Kubernetes deployment or rollback
+        if: ${{ vars.KUBE_CONFIG_AVAILABLE == 'true' }}
+        env:
+          KUBE_CONFIG_DATA: ${{ secrets.KUBE_CONFIG_B64 }}
+          TARGET_SERVICE: ${{ inputs.service }}
+          TARGET_TAG: ${{ inputs.image_tag }}
+        run: |
+          echo "$KUBE_CONFIG_DATA" | base64 -d > kubeconfig
+          export KUBECONFIG="$PWD/kubeconfig"
+          if [ "$TARGET_TAG" = "rollback" ]; then
+            kubectl -n paypulse rollout undo "deployment/${TARGET_SERVICE}"
+          else
+            IMAGE="ghcr.io/${{ github.repository_owner }}/paypulse-${TARGET_SERVICE}:${TARGET_TAG}"
+            kubectl -n paypulse set image "deployment/${TARGET_SERVICE}" "${TARGET_SERVICE}=${IMAGE}"
+          fi
+          kubectl -n paypulse rollout status "deployment/${TARGET_SERVICE}" --timeout=180s
