@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: paypulse
+  labels:
+    app.kubernetes.io/part-of: paypulse-ai
+    pod-security.kubernetes.io/enforce: baseline

@@ -40,5 +40,5 @@ See [docs/architecture.md](file:///Users/shaik/Desktop/DevOpsProjects/PayPulse_A
 - [x] **Phase 6:** Frontend SaaS Dashboard (`frontend/`)
 - [x] **Phase 7:** Docker Compose & Local Integration Testing (`docker-compose.yml`, Nginx Gateway, PostgreSQL migrations)
 - [x] **Phase 8:** Observability (Prometheus, Grafana, Loki, OpenTelemetry), Security Hardening & GitHub Actions CI/CD
-- [ ] **Phase 9:** Kubernetes Manifests & Terraform Modules
+- [x] **Phase 9:** Kubernetes Manifests (`infrastructure/kubernetes/`) & Modular Terraform (`infrastructure/terraform/`)
 - [ ] **Phase 10:** Final Documentation & End-to-End Hackathon Demo

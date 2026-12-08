@@ -1,0 +1,6 @@
+project_name = "paypulse-ai"
+environment  = "dev"
+aws_region   = "ap-south-1"
+vpc_cidr     = "10.20.0.0/16"
+# Set password via environment variable before planning/applying:
+# export TF_VAR_db_master_password="your-secure-password"

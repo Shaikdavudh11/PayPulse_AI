@@ -1,0 +1,19 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: paypulse
+
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - secret.example.yaml
+  - postgres.yaml
+  - redis.yaml
+  - payment-service.yaml
+  - telemetry-service.yaml
+  - ai-engine.yaml
+  - incident-service.yaml
+  - nginx-gateway.yaml
+  - frontend.yaml
+  - ingress.yaml
+  - network-policies.yaml
