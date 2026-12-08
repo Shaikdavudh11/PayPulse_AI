@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paypulse.ai/schemas/events/telemetry-event-v1.schema.json",
+  "title": "TelemetryNormalizedEventV1",
+  "description": "Normalized telemetry event processed by telemetry-service.",
+  "type": "object",
+  "required": [
+    "service_name",
+    "category",
+    "severity",
+    "metrics"
+  ],
+  "properties": {
+    "service_name": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string",
+      "enum": ["payment", "application_log", "service_metric", "infra_metric", "deployment", "trace"]
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["INFO", "WARNING", "ERROR", "CRITICAL"]
+    },
+    "message": {
+      "type": ["string", "null"]
+    },
+    "metrics": {
+      "type": "object",
+      "properties": {
+        "failure_rate": { "type": "number", "minimum": 0, "maximum": 1 },
+        "avg_latency_ms": { "type": "number", "minimum": 0 },
+        "p95_latency_ms": { "type": "number", "minimum": 0 },
+        "timeout_rate": { "type": "number", "minimum": 0, "maximum": 1 },
+        "error_rate": { "type": "number", "minimum": 0, "maximum": 1 },
+        "db_connection_utilization": { "type": "number", "minimum": 0, "maximum": 1 },
+        "cpu_utilization": { "type": "number", "minimum": 0, "maximum": 1 },
+        "memory_utilization": { "type": "number", "minimum": 0, "maximum": 1 },
+        "availability": { "type": "number", "minimum": 0, "maximum": 1 },
+        "transaction_volume": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": true
+    },
+    "tags": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paypulse.ai/schemas/events/payment-event-v1.schema.json",
+  "title": "PaymentTransactionEventV1",
+  "description": "Synthetic payment transaction event emitted by payment-service.",
+  "type": "object",
+  "required": [
+    "transaction_ref",
+    "amount",
+    "currency",
+    "payment_method",
+    "status",
+    "latency_ms",
+    "scenario",
+    "merchant_category"
+  ],
+  "properties": {
+    "transaction_ref": {
+      "type": "string",
+      "pattern": "^TXN-[A-Z0-9-]+$"
+    },
+    "amount": {
+      "type": "number",
+      "minimum": 0.01
+    },
+    "currency": {
+      "type": "string",
+      "enum": ["INR", "USD", "EUR", "GBP"]
+    },
+    "payment_method": {
+      "type": "string",
+      "enum": ["SYNTHETIC_UPI", "SYNTHETIC_CARD", "SYNTHETIC_NETBANKING", "SYNTHETIC_WALLET"]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["SUCCESS", "FAILED", "PENDING", "TIMEOUT"]
+    },
+    "error_code": {
+      "type": ["string", "null"]
+    },
+    "latency_ms": {
+      "type": "number",
+      "minimum": 0
+    },
+    "scenario": {
+      "type": "string",
+      "enum": [
+        "normal",
+        "failure_spike",
+        "high_latency",
+        "service_outage",
+        "upstream_failure"
+      ]
+    },
+    "merchant_category": {
+      "type": "string"
+    },
+    "upstream_dependency": {
+      "type": ["string", "null"]
+    }
+  },
+  "additionalProperties": false
+}

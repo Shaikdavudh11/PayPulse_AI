@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paypulse.ai/schemas/events/event-envelope-v1.schema.json",
+  "title": "PayPulseEventEnvelopeV1",
+  "description": "Broker-independent versioned event envelope for asynchronous inter-service communication.",
+  "type": "object",
+  "required": [
+    "event_id",
+    "event_type",
+    "schema_version",
+    "timestamp",
+    "source_service",
+    "correlation_id",
+    "payload"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Globally unique event identifier."
+    },
+    "event_type": {
+      "type": "string",
+      "pattern": "^[a-z]+\\.[a-z_]+\\.[a-z_]+$",
+      "description": "Dot-delimited event type: <domain>.<entity>.<action>."
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC ISO-8601 timestamp when event was emitted."
+    },
+    "source_service": {
+      "type": "string",
+      "enum": [
+        "payment-service",
+        "telemetry-service",
+        "ai-engine",
+        "incident-service"
+      ]
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128,
+      "description": "End-to-end distributed trace correlation identifier."
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128,
+      "description": "Deduplication key for idempotent consumers."
+    },
+    "payload": {
+      "type": "object",
+      "description": "Domain-specific event payload."
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paypulse.ai/schemas/ai-rca-output.schema.json",
+  "title": "AIRootCauseAnalysisOutput",
+  "description": "Validated structured JSON schema for AI Engine RCA and LLM output.",
+  "type": "object",
+  "required": [
+    "incident_summary",
+    "probable_root_cause",
+    "supporting_evidence",
+    "alternative_causes",
+    "confidence",
+    "severity",
+    "affected_services",
+    "recommended_actions",
+    "business_impact"
+  ],
+  "properties": {
+    "incident_summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "probable_root_cause": {
+      "type": "string",
+      "minLength": 1
+    },
+    "supporting_evidence": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "alternative_causes": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"]
+    },
+    "affected_services": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "recommended_actions": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "business_impact": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "additionalProperties": false
+}

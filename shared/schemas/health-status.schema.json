@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paypulse.ai/schemas/health-status.schema.json",
+  "title": "ServiceHealthStatus",
+  "description": "Standard health and readiness contract for every PayPulse AI microservice.",
+  "type": "object",
+  "required": ["status", "service", "version", "timestamp"],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["healthy", "ready", "degraded", "unhealthy"]
+    },
+    "service": { "type": "string" },
+    "version": { "type": "string" },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "checks": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "enum": ["ok", "degraded", "failed", "skipped"]
+      }
+    }
+  },
+  "additionalProperties": false
+}

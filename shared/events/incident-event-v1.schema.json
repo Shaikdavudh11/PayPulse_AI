@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paypulse.ai/schemas/events/incident-event-v1.schema.json",
+  "title": "IncidentLifecycleEventV1",
+  "description": "Incident creation and lifecycle transition event emitted by incident-service.",
+  "type": "object",
+  "required": [
+    "incident_id",
+    "title",
+    "severity",
+    "status",
+    "affected_services"
+  ],
+  "properties": {
+    "incident_id": {
+      "type": "string",
+      "pattern": "^INC-[A-Z0-9-]+$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 3
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DETECTED",
+        "INVESTIGATING",
+        "IDENTIFIED",
+        "REMEDIATION_PENDING",
+        "RESOLVED"
+      ]
+    },
+    "affected_services": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "probable_root_cause": {
+      "type": ["string", "null"]
+    },
+    "confidence": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 100
+    }
+  },
+  "additionalProperties": false
+}

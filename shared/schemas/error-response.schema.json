@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paypulse.ai/schemas/error-response.schema.json",
+  "title": "StandardAPIError",
+  "description": "Consistent error envelope across all microservices and the API Gateway.",
+  "type": "object",
+  "required": ["error_code", "message", "correlation_id", "timestamp"],
+  "properties": {
+    "error_code": { "type": "string" },
+    "message": { "type": "string" },
+    "correlation_id": { "type": "string" },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "details": {
+      "type": ["object", "array", "null"]
+    }
+  },
+  "additionalProperties": false
+}

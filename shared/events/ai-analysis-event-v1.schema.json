@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paypulse.ai/schemas/events/ai-analysis-event-v1.schema.json",
+  "title": "AIAnalysisEventV1",
+  "description": "Anomaly detection and RCA output event emitted by ai-engine.",
+  "type": "object",
+  "required": [
+    "analysis_id",
+    "anomaly_detected",
+    "anomaly_score",
+    "severity",
+    "affected_services",
+    "rca"
+  ],
+  "properties": {
+    "analysis_id": {
+      "type": "string",
+      "pattern": "^AI-[A-Z0-9-]+$"
+    },
+    "anomaly_detected": { "type": "boolean" },
+    "anomaly_score": { "type": "number", "minimum": 0, "maximum": 1 },
+    "severity": {
+      "type": "string",
+      "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"]
+    },
+    "affected_services": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "analysis_mode": {
+      "type": "string",
+      "enum": ["llm_augmented", "statistical_deterministic_fallback"]
+    },
+    "rca": {
+      "$ref": "https://paypulse.ai/schemas/ai-rca-output.schema.json"
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,92 @@
+{
+  "platform": "PayPulse AI",
+  "version": "1.0.0",
+  "gateway": {
+    "technology": "nginx",
+    "public_port": 8080,
+    "routes": {
+      "/api/payments/*": "payment-service:8001",
+      "/api/telemetry/*": "telemetry-service:8002",
+      "/api/ai/*": "ai-engine:8003",
+      "/api/incidents/*": "incident-service:8004"
+    }
+  },
+  "services": {
+    "frontend": {
+      "port": 3000,
+      "database_schema": null,
+      "allowed_upstreams": ["api-gateway"]
+    },
+    "payment-service": {
+      "port": 8001,
+      "database_schema": "payments",
+      "endpoints": [
+        "GET /health",
+        "GET /ready",
+        "GET /metrics",
+        "GET /api/v1/payments",
+        "GET /api/v1/payments/statistics",
+        "POST /api/v1/simulator/start",
+        "POST /api/v1/simulator/stop",
+        "POST /api/v1/simulator/scenarios/{scenario}",
+        "GET /api/v1/simulator/status"
+      ],
+      "produces_events": ["payment.transaction.completed"],
+      "consumes_events": [],
+      "allowed_upstreams": ["telemetry-service", "redis", "postgres"]
+    },
+    "telemetry-service": {
+      "port": 8002,
+      "database_schema": "telemetry",
+      "endpoints": [
+        "GET /health",
+        "GET /ready",
+        "GET /metrics",
+        "POST /api/v1/telemetry/events",
+        "POST /api/v1/telemetry/metrics",
+        "GET /api/v1/telemetry/metrics",
+        "GET /api/v1/telemetry/services",
+        "GET /api/v1/telemetry/events"
+      ],
+      "produces_events": ["telemetry.metric.aggregated"],
+      "consumes_events": ["payment.transaction.completed"],
+      "allowed_upstreams": ["ai-engine", "redis", "postgres"]
+    },
+    "ai-engine": {
+      "port": 8003,
+      "database_schema": "ai_engine",
+      "endpoints": [
+        "GET /health",
+        "GET /ready",
+        "GET /metrics",
+        "POST /api/v1/ai/analyze",
+        "POST /api/v1/ai/anomalies/detect",
+        "POST /api/v1/ai/root-cause",
+        "POST /api/v1/ai/recommendations",
+        "GET /api/v1/ai/insights"
+      ],
+      "produces_events": ["ai.anomaly.detected", "ai.rca.completed"],
+      "consumes_events": ["telemetry.metric.aggregated"],
+      "allowed_upstreams": ["telemetry-service", "incident-service", "redis", "configurable-llm"]
+    },
+    "incident-service": {
+      "port": 8004,
+      "database_schema": "incidents",
+      "endpoints": [
+        "GET /health",
+        "GET /ready",
+        "GET /metrics",
+        "GET /api/v1/incidents",
+        "GET /api/v1/incidents/{id}",
+        "POST /api/v1/incidents",
+        "PATCH /api/v1/incidents/{id}",
+        "POST /api/v1/incidents/{id}/approve",
+        "POST /api/v1/incidents/{id}/remediate",
+        "GET /api/v1/incidents/{id}/report"
+      ],
+      "produces_events": ["incident.lifecycle.updated"],
+      "consumes_events": ["ai.rca.completed"],
+      "allowed_upstreams": ["payment-service", "telemetry-service", "redis", "postgres"]
+    }
+  }
+}
