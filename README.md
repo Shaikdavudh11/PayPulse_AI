@@ -36,7 +36,7 @@ See [docs/architecture.md](file:///Users/shaik/Desktop/DevOpsProjects/PayPulse_A
 - [x] **Phase 2:** Payment Simulation Service (`services/payment-service`)
 - [x] **Phase 3:** Telemetry Service & Event Processing (`services/telemetry-service`)
 - [x] **Phase 4:** AI Engine (`services/ai-engine`)
-- [ ] **Phase 5:** Incident Management Service
+- [x] **Phase 5:** Incident Management Service (`services/incident-service`)
 - [ ] **Phase 6:** Frontend SaaS Dashboard
 - [ ] **Phase 7:** Docker Compose & Local Integration Testing
 - [ ] **Phase 8:** Observability, Security Hardening & GitHub Actions CI/CD
