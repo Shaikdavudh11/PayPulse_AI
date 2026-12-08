@@ -1,6 +1,7 @@
 # PayPulse AI — Local Setup & Run Guide
 
 Complete step-by-step instructions to set up and run **PayPulse AI** locally:
+
 1. [Entire Application via Docker Compose](#1-run-the-entire-application-docker-compose) (Recommended)
 2. [Backend Microservices Individually](#2-run-backend-microservices-individually)
 3. [Frontend Individually](#3-run-the-frontend-individually)
@@ -41,6 +42,7 @@ docker compose ps
 ```
 
 Access URLs:
+
 - **Frontend Dashboard:** `http://localhost:3000/dashboard`
 - **Nginx API Gateway:** `http://localhost:8080/health`
 - **Grafana (`admin` / `change_me_grafana_local`):** `http://localhost:3001`
@@ -60,6 +62,7 @@ docker compose up --build -d --wait
 ```
 
 Access URLs:
+
 - **Frontend Dashboard:** `http://localhost:13000/dashboard`
 - **Nginx API Gateway:** `http://localhost:18080/health`
 - **Grafana (`admin` / `change_me_grafana_local`):** `http://localhost:13001`
@@ -113,6 +116,7 @@ uv pip install --python .venv/bin/python -r requirements.txt
 # Start service
 PAYMENT_TELEMETRY_ENABLED=false .venv/bin/uvicorn app.main:app --reload --port 8001
 ```
+
 Health check: `http://localhost:8001/health` · Swagger docs: `http://localhost:8001/docs`
 
 ### B. Telemetry Service (`:8002`)
@@ -129,6 +133,7 @@ uv pip install --python .venv/bin/python -r requirements.txt
 # Start service
 ENABLE_STREAM_CONSUMER=false AI_TRIGGER_ENABLED=false .venv/bin/uvicorn app.main:app --reload --port 8002
 ```
+
 Health check: `http://localhost:8002/health` · Swagger docs: `http://localhost:8002/docs`
 
 ### C. AI Engine (`:8003`)
@@ -145,6 +150,7 @@ uv pip install --python .venv/bin/python -r requirements.txt
 # Start service
 ENABLE_STREAM_CONSUMER=false INCIDENT_TRIGGER_ENABLED=false .venv/bin/uvicorn app.main:app --reload --port 8003
 ```
+
 Health check: `http://localhost:8003/health` · Swagger docs: `http://localhost:8003/docs`
 
 ### D. Incident Management Service (`:8004`)
@@ -161,6 +167,7 @@ uv pip install --python .venv/bin/python -r requirements.txt
 # Start service
 ENABLE_STREAM_CONSUMER=false .venv/bin/uvicorn app.main:app --reload --port 8004
 ```
+
 Health check: `http://localhost:8004/health` · Swagger docs: `http://localhost:8004/docs`
 
 > **Tip:** To connect all 4 local uvicorn processes together without Docker, set `TELEMETRY_SERVICE_URL=http://localhost:8002`, `AI_ENGINE_URL=http://localhost:8003`, `INCIDENT_SERVICE_URL=http://localhost:8004`, `PAYMENT_SERVICE_URL=http://localhost:8001`, and `PAYMENT_TELEMETRY_ENABLED=true`, `AI_TRIGGER_ENABLED=true`, `INCIDENT_TRIGGER_ENABLED=true`.
