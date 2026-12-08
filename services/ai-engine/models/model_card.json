@@ -1,0 +1,16 @@
+{
+  "model_name": "PayPulse-IsolationForest-ZScore-Hybrid",
+  "version": "1.0.0",
+  "algorithm": "scikit-learn IsolationForest (n_estimators=100) + StandardScaler + directional Z-score",
+  "monitored_features": [
+    "failure_rate",
+    "transaction_volume",
+    "avg_latency_ms",
+    "p95_latency_ms",
+    "timeout_rate",
+    "error_rate",
+    "availability",
+    "db_connection_utilization"
+  ],
+  "fallback_mode": "statistical_deterministic_fallback"
+}

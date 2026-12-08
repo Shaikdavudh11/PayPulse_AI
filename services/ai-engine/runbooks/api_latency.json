@@ -1,0 +1,13 @@
+{
+  "runbook_id": "RB-LAT-002",
+  "title": "High API & Tail Latency Mitigation",
+  "cause_key": "api_latency",
+  "signals": ["p95_latency_ms >= 500", "avg_latency_ms elevated"],
+  "recommended_actions": [
+    "Investigate upstream dependencies (fraud scorer and clearing switch) for slow responses.",
+    "Check inter-service network latency, TLS handshake overhead, and connection keep-alive settings.",
+    "Review recent deployments, config changes, or feature flags rolled out before latency climbed.",
+    "Verify retry amplification is bounded with jittered backoff and circuit breakers."
+  ],
+  "simulated_remediation_action": "enable_adaptive_circuit_breaker_and_restore_normal"
+}

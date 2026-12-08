@@ -1,0 +1,13 @@
+{
+  "runbook_id": "RB-OUT-004",
+  "title": "Payment Processor Service Outage Recovery",
+  "cause_key": "service_outage",
+  "signals": ["availability < 0.70", "failure_rate >= 0.40", "PROCESSOR_UNAVAILABLE"],
+  "recommended_actions": [
+    "Check pod readiness/liveness probe failures and recent container restarts.",
+    "Inspect CPU/memory exhaustion and worker thread pool saturation on payment-service.",
+    "Temporarily shed non-critical synthetic load and route traffic to healthy replicas.",
+    "Restart degraded worker pool and verify health probes recover before resuming full traffic."
+  ],
+  "simulated_remediation_action": "restart_worker_pool_and_restore_normal"
+}

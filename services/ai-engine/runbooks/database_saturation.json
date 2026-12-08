@@ -1,0 +1,14 @@
+{
+  "runbook_id": "RB-DB-001",
+  "title": "Database Connection Saturation Recovery",
+  "cause_key": "database_saturation",
+  "signals": ["db_connection_utilization >= 0.80", "avg_latency_ms elevated", "DB_POOL_EXHAUSTED"],
+  "recommended_actions": [
+    "Inspect active database connections and idle-in-transaction sessions in the payments schema.",
+    "Verify SQLAlchemy/PgBouncer connection pool size, max_overflow, and pool_timeout configuration.",
+    "Review slow queries and lock-wait chains on payment_transactions.",
+    "Inspect CPU, memory, and IOPS utilization on the PostgreSQL primary node.",
+    "Execute safe pool drain and restore baseline traffic flow once utilization drops below 65%."
+  ],
+  "simulated_remediation_action": "reset_db_connection_pool_and_restore_normal"
+}

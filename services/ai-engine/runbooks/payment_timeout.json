@@ -1,0 +1,12 @@
+{
+  "runbook_id": "RB-TMO-003",
+  "title": "Payment Timeout Spike Triage",
+  "cause_key": "payment_timeout",
+  "signals": ["timeout_rate >= 0.04", "GATEWAY_READ_TIMEOUT", "PAYMENT_GATEWAY_TIMEOUT"],
+  "recommended_actions": [
+    "Inspect timeout distribution across payment methods (SYNTHETIC_UPI, CARD, NETBANKING).",
+    "Check downstream clearing dependency health and TCP socket wait queues.",
+    "Review client/gateway timeout budgets and retry behaviour to prevent cascading queues."
+  ],
+  "simulated_remediation_action": "rebalance_timeout_budgets_and_restore_normal"
+}

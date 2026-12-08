@@ -1,0 +1,12 @@
+{
+  "runbook_id": "RB-UPS-005",
+  "title": "Upstream Dependency Failure Failover",
+  "cause_key": "upstream_dependency_failure",
+  "signals": ["UPSTREAM_503_UNAVAILABLE", "UPSTREAM_SWITCH_TIMEOUT", "CLEARING_PARTNER_ERROR"],
+  "recommended_actions": [
+    "Verify upstream synthetic clearing switch health endpoints and error rates.",
+    "Engage circuit breaker for failing clearing partner to isolate payment-service threads.",
+    "Fail over synthetic routing to backup clearing channel until upstream stabilizes."
+  ],
+  "simulated_remediation_action": "failover_upstream_switch_and_restore_normal"
+}
