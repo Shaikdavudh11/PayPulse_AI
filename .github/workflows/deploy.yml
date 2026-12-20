@@ -35,7 +35,7 @@ jobs:
           if [ "$TARGET_TAG" = "rollback" ]; then
             kubectl -n paypulse rollout undo "deployment/${TARGET_SERVICE}"
           else
-            IMAGE="ghcr.io/${{ github.repository_owner }}/paypulse-${TARGET_SERVICE}:${TARGET_TAG}"
+            IMAGE="ghcr.io/shaikdavudh11/paypulse-${TARGET_SERVICE}:${TARGET_TAG}"
             kubectl -n paypulse set image "deployment/${TARGET_SERVICE}" "${TARGET_SERVICE}=${IMAGE}"
           fi
           kubectl -n paypulse rollout status "deployment/${TARGET_SERVICE}" --timeout=180s

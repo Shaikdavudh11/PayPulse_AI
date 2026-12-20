@@ -20,7 +20,7 @@ permissions:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository_owner }}/paypulse-incident-service
+  IMAGE_NAME: shaikdavudh11/paypulse-incident-service
 
 jobs:
   lint-test-scan:
