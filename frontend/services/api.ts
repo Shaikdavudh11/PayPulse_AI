@@ -91,6 +91,35 @@ export const paypulseApi = {
       method: "POST",
       body: JSON.stringify({ seed: 42, immediate_batch: immediateBatch }),
     }),
+  getDeployments: () =>
+    apiRequest<{
+      active_version: string;
+      previous_version: string | null;
+      history: Array<{
+        version: string;
+        commit_sha: string;
+        action: string;
+        scenario: string;
+        status: string;
+        notes: string;
+        correlation_id?: string;
+        timestamp: string;
+      }>;
+    }>("/api/payments/simulator/deployments"),
+  simulateDeploy: (body: {
+    version: string;
+    commit_sha: string;
+    scenario: PaymentScenario;
+    notes: string;
+  }) =>
+    apiRequest<unknown>("/api/payments/simulator/deploy", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  rollbackDeployment: () =>
+    apiRequest<unknown>("/api/payments/simulator/rollback", {
+      method: "POST",
+    }),
 
   // Telemetry Service via Nginx Gateway (/api/telemetry/*)
   getSLOStatus: (service = "payment-service", availabilityTarget = 99.5, p95Target = 250) =>

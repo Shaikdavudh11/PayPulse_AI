@@ -128,3 +128,148 @@ async def get_simulator_status(
 ) -> SimulatorStatusResponse:
     """Return current simulator status and active scenario."""
     return simulator.get_status()
+
+
+def _get_deployment_state(request: Request) -> dict:
+    if not hasattr(request.app.state, "deployment_state"):
+        request.app.state.deployment_state = {
+            "active_version": "v2.4.0",
+            "previous_version": None,
+            "history": [
+                {
+                    "version": "v2.4.0",
+                    "commit_sha": "a1b2c3d",
+                    "action": "deploy",
+                    "scenario": "normal",
+                    "status": "HEALTHY",
+                    "notes": "Baseline stable production release",
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            ],
+        }
+    return request.app.state.deployment_state
+
+
+@router.get("/simulator/deployments")
+async def list_deployments(request: Request) -> dict:
+    """Return active version and deployment/rollback history."""
+    return _get_deployment_state(request)
+
+
+@router.post("/simulator/deploy")
+async def simulate_deployment(
+    request: Request,
+    body: dict = Body(default={}),
+    simulator: PaymentSimulator = Depends(get_simulator),
+) -> dict:
+    """Simulate a new release rollout (optionally introducing a failure/latency regression)."""
+    state = _get_deployment_state(request)
+    version = str(body.get("version") or "v2.4.1")
+    commit_sha = str(body.get("commit_sha") or "f9e8d7c")
+    scenario_name = str(body.get("scenario") or "failure_spike")
+    notes = str(body.get("notes") or "Simulated canary release with DB pool timeout regression")
+    scenario = PaymentScenario(scenario_name)
+
+    state["previous_version"] = state["active_version"]
+    state["active_version"] = version
+
+    corr_id = getattr(request.state, "correlation_id", f"dep-{version}")
+    await simulator.activate_scenario(
+        scenario=scenario,
+        seed=42,
+        immediate_batch=20,
+        correlation_id=corr_id,
+    )
+
+    entry = {
+        "version": version,
+        "commit_sha": commit_sha,
+        "action": "deploy",
+        "scenario": scenario.value,
+        "status": "DEGRADED" if scenario != PaymentScenario.NORMAL else "HEALTHY",
+        "notes": notes,
+        "correlation_id": corr_id,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+    state["history"].insert(0, entry)
+
+    # Best-effort emit deployment telemetry event
+    publisher = getattr(request.app.state, "publisher", None)
+    if publisher is not None:
+        await publisher._post_telemetry_with_retry(
+            "/api/v1/telemetry/events",
+            {
+                "event_type": "deployment.release.completed",
+                "source_service": "payment-service",
+                "correlation_id": corr_id,
+                "category": "deployment",
+                "severity": "WARNING" if scenario != PaymentScenario.NORMAL else "INFO",
+                "message": f"Deployed payment-service {version} ({commit_sha}): {notes}",
+                "payload": entry,
+            },
+            corr_id,
+        )
+
+    return {
+        "active_version": state["active_version"],
+        "previous_version": state["previous_version"],
+        "deployment": entry,
+        "history": state["history"][:20],
+    }
+
+
+@router.post("/simulator/rollback")
+async def simulate_rollback(
+    request: Request,
+    simulator: PaymentSimulator = Depends(get_simulator),
+) -> dict:
+    """Roll back payment-service to its previous stable version and restore normal scenario."""
+    state = _get_deployment_state(request)
+    rolled_back_from = state["active_version"]
+    target_version = state["previous_version"] or "v2.4.0"
+
+    state["active_version"] = target_version
+    state["previous_version"] = rolled_back_from
+
+    corr_id = getattr(request.state, "correlation_id", f"rb-{target_version}")
+    await simulator.activate_scenario(
+        scenario=PaymentScenario.NORMAL,
+        seed=42,
+        immediate_batch=20,
+        correlation_id=corr_id,
+    )
+
+    entry = {
+        "version": target_version,
+        "commit_sha": "a1b2c3d",
+        "action": "rollback",
+        "scenario": "normal",
+        "status": "HEALTHY",
+        "notes": f"Rolled back from {rolled_back_from} to {target_version}; normal traffic restored.",
+        "correlation_id": corr_id,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+    state["history"].insert(0, entry)
+
+    publisher = getattr(request.app.state, "publisher", None)
+    if publisher is not None:
+        await publisher._post_telemetry_with_retry(
+            "/api/v1/telemetry/events",
+            {
+                "event_type": "deployment.rollback.completed",
+                "source_service": "payment-service",
+                "correlation_id": corr_id,
+                "category": "deployment",
+                "severity": "INFO",
+                "message": entry["notes"],
+                "payload": entry,
+            },
+            corr_id,
+        )
+
+    return {
+        "active_version": state["active_version"],
+        "rolled_back_from": rolled_back_from,
+        "deployment": entry,
+        "history": state["history"][:20],
+    }

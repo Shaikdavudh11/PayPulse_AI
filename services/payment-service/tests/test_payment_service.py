@@ -152,3 +152,26 @@ async def test_emitted_event_conforms_to_shared_contract(test_app):
     assert payment_evt["correlation_id"] == "corr-contract-check"
     assert snapshot_evt["event_type"] == "telemetry.metric.ingested"
     assert snapshot_evt["payload"]["metrics"]["transaction_volume"] == 5
+
+
+async def test_deployment_and_canary_rollback_flow(test_app):
+    client, _ = test_app
+
+    init = (await client.get("/api/v1/simulator/deployments")).json()
+    assert init["active_version"] == "v2.4.0"
+
+    dep = (
+        await client.post(
+            "/api/v1/simulator/deploy",
+            json={"version": "v2.4.1", "commit_sha": "deadbeef", "scenario": "failure_spike"},
+        )
+    ).json()
+    assert dep["active_version"] == "v2.4.1"
+    assert dep["previous_version"] == "v2.4.0"
+    assert dep["deployment"]["status"] == "DEGRADED"
+
+    rb = (await client.post("/api/v1/simulator/rollback")).json()
+    assert rb["active_version"] == "v2.4.0"
+    assert rb["rolled_back_from"] == "v2.4.1"
+    assert rb["deployment"]["action"] == "rollback"
+    assert rb["deployment"]["status"] == "HEALTHY"
