@@ -36,6 +36,7 @@ def _normalize_db_url(database_url: str) -> str:
             else:
                 query.append((k, v))
         database_url = urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query), parts.fragment))
+        print(f"DB_CONNECT_TARGET scheme={parts.scheme} host={parts.hostname} port={parts.port}", flush=True)
     return database_url
 
 
