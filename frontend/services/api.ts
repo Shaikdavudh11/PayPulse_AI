@@ -13,7 +13,11 @@ import type {
 } from "@/lib/types";
 
 const DEFAULT_GATEWAY =
-  process.env.NEXT_PUBLIC_API_GATEWAY_URL || "http://localhost:8080";
+  process.env.NEXT_PUBLIC_API_GATEWAY_URL !== undefined
+    ? process.env.NEXT_PUBLIC_API_GATEWAY_URL
+    : process.env.NODE_ENV === "production"
+      ? ""
+      : "http://localhost:8080";
 
 export function getGatewayBaseUrl(): string {
   if (typeof window !== "undefined") {
