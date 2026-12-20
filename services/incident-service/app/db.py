@@ -1,6 +1,7 @@
 """Async SQLAlchemy engine and session helpers for Incident Service."""
 
 from collections.abc import AsyncGenerator
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
@@ -17,7 +18,28 @@ class Base(DeclarativeBase):
     """Declarative base for incident-service ORM models."""
 
 
+def _normalize_db_url(database_url: str) -> str:
+    """Normalize Neon/Postgres URLs for SQLAlchemy asyncpg compatibility."""
+    if database_url.startswith("postgres://"):
+        database_url = "postgresql+asyncpg://" + database_url[len("postgres://") :]
+    elif database_url.startswith("postgresql://"):
+        database_url = "postgresql+asyncpg://" + database_url[len("postgresql://") :]
+    if database_url.startswith("postgresql+asyncpg://"):
+        parts = urlsplit(database_url)
+        query = []
+        for k, v in parse_qsl(parts.query, keep_blank_values=True):
+            if k == "channel_binding":
+                continue
+            if k == "sslmode":
+                query.append(("ssl", "require" if v in ("require", "verify-full", "verify-ca") else v))
+            else:
+                query.append((k, v))
+        database_url = urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query), parts.fragment))
+    return database_url
+
+
 def _build_engine(database_url: str) -> AsyncEngine:
+    database_url = _normalize_db_url(database_url)
     is_sqlite = database_url.startswith("sqlite")
     kwargs: dict = {"echo": False, "future": True}
     if is_sqlite:
