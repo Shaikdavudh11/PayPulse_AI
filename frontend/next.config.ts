@@ -35,7 +35,7 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/api/payments",
-        destination: `${paymentUrl}/api/v1/payments`,
+        destination: `${paymentUrl}/api/v1/payments/`,
       },
       {
         source: "/api/telemetry/:path*",
@@ -59,7 +59,7 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/api/incidents",
-        destination: `${incidentUrl}/api/v1/incidents`,
+        destination: `${incidentUrl}/api/v1/incidents/`,
       },
     ];
   },
