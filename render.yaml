@@ -1,0 +1,98 @@
+# Render Blueprint for PayPulse AI (Free Tier Docker Services)
+# Deploy the Frontend (`frontend/`) on Vercel and point NEXT_PUBLIC_API_GATEWAY_URL
+# to the deployed nginx-gateway (or call the Render service URLs directly).
+
+services:
+  - type: web
+    name: paypulse-payment-service
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: services/payment-service
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: PAYMENT_DB_URL
+        sync: false # Set to Neon PostgreSQL URL (postgresql+asyncpg://...)
+      - key: PAYMENT_TELEMETRY_ENABLED
+        value: "true"
+      - key: TELEMETRY_SERVICE_URL
+        sync: false # Set to https://paypulse-telemetry-service.onrender.com
+      - key: INTERNAL_SERVICE_TOKEN
+        generateValue: true
+
+  - type: web
+    name: paypulse-telemetry-service
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: services/telemetry-service
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: TELEMETRY_DB_URL
+        sync: false # Set to Neon PostgreSQL URL (postgresql+asyncpg://...)
+      - key: ENABLE_STREAM_CONSUMER
+        value: "false"
+      - key: AI_TRIGGER_ENABLED
+        value: "true"
+      - key: AI_ENGINE_URL
+        sync: false # Set to https://paypulse-ai-engine.onrender.com
+      - key: INTERNAL_SERVICE_TOKEN
+        sync: false
+
+  - type: web
+    name: paypulse-ai-engine
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: services/ai-engine
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: AI_DB_URL
+        sync: false # Set to Neon PostgreSQL URL (postgresql+asyncpg://...)
+      - key: ENABLE_STREAM_CONSUMER
+        value: "false"
+      - key: INCIDENT_TRIGGER_ENABLED
+        value: "true"
+      - key: TELEMETRY_SERVICE_URL
+        sync: false # Set to https://paypulse-telemetry-service.onrender.com
+      - key: INCIDENT_SERVICE_URL
+        sync: false # Set to https://paypulse-incident-service.onrender.com
+      - key: LLM_PROVIDER
+        value: none
+      - key: AI_FALLBACK_ENABLED
+        value: "true"
+      - key: INTERNAL_SERVICE_TOKEN
+        sync: false
+
+  - type: web
+    name: paypulse-incident-service
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: services/incident-service
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: INCIDENT_DB_URL
+        sync: false # Set to Neon PostgreSQL URL (postgresql+asyncpg://...)
+      - key: ENABLE_STREAM_CONSUMER
+        value: "false"
+      - key: REQUIRE_HUMAN_APPROVAL
+        value: "true"
+      - key: PAYMENT_SERVICE_URL
+        sync: false # Set to https://paypulse-payment-service.onrender.com
+      - key: TELEMETRY_SERVICE_URL
+        sync: false # Set to https://paypulse-telemetry-service.onrender.com
+      - key: INTERNAL_SERVICE_TOKEN
+        sync: false
