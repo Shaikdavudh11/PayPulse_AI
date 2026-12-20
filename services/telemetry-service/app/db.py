@@ -20,6 +20,7 @@ class Base(DeclarativeBase):
 
 def _normalize_db_url(database_url: str) -> str:
     """Normalize Neon/Postgres URLs for SQLAlchemy asyncpg compatibility."""
+    database_url = database_url.strip().strip('"').strip("'")
     if database_url.startswith("postgres://"):
         database_url = "postgresql+asyncpg://" + database_url[len("postgres://") :]
     elif database_url.startswith("postgresql://"):
