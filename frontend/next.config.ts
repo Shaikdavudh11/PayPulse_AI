@@ -22,44 +22,44 @@ const nextConfig: NextConfig = {
     }
     return [
       {
-        source: "/api/payments/simulator/:path*",
-        destination: `${paymentUrl}/api/v1/simulator/:path*`,
-      },
-      {
         source: "/api/payments/simulator",
         destination: `${paymentUrl}/api/v1/simulator`,
       },
       {
-        source: "/api/payments/:path*",
-        destination: `${paymentUrl}/api/v1/payments/:path*`,
+        source: "/api/payments/simulator/:path+",
+        destination: `${paymentUrl}/api/v1/simulator/:path+`,
       },
       {
         source: "/api/payments",
         destination: `${paymentUrl}/api/v1/payments`,
       },
       {
-        source: "/api/telemetry/:path*",
-        destination: `${telemetryUrl}/api/v1/telemetry/:path*`,
+        source: "/api/payments/:path+",
+        destination: `${paymentUrl}/api/v1/payments/:path+`,
       },
       {
         source: "/api/telemetry",
         destination: `${telemetryUrl}/api/v1/telemetry`,
       },
       {
-        source: "/api/ai/:path*",
-        destination: `${aiUrl}/api/v1/ai/:path*`,
+        source: "/api/telemetry/:path+",
+        destination: `${telemetryUrl}/api/v1/telemetry/:path+`,
       },
       {
         source: "/api/ai",
         destination: `${aiUrl}/api/v1/ai`,
       },
       {
-        source: "/api/incidents/:path*",
-        destination: `${incidentUrl}/api/v1/incidents/:path*`,
+        source: "/api/ai/:path+",
+        destination: `${aiUrl}/api/v1/ai/:path+`,
       },
       {
         source: "/api/incidents",
         destination: `${incidentUrl}/api/v1/incidents`,
+      },
+      {
+        source: "/api/incidents/:path+",
+        destination: `${incidentUrl}/api/v1/incidents/:path+`,
       },
     ];
   },
