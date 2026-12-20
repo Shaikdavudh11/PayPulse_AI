@@ -8,7 +8,7 @@ Built by **Team SRE Guardians**
 
 ## Overview
 
-PayPulse AI is a modular, microservices-based AI SRE platform for financial infrastructure. It simulates deterministic synthetic payment traffic, ingests normalized application and infrastructure telemetry, detects statistical and ML anomalies (`Scikit-learn IsolationForest` + Z-score), correlates cross-service signals to produce evidence-grounded Root Cause Analysis (RCA), and orchestrates human-approved simulated remediation and post-incident reporting.
+PayPulse AI is an **AI for Financial Infrastructure** (AIOps / Agent-Native SRE) platform. Built on **12 services** and **11 UI views**, it simulates deterministic synthetic payment traffic, ingests normalized application and infrastructure telemetry, tracks **SLO & error budget burn rates**, inspects **DB pools & slow queries**, correlates **deployment regressions**, detects anomalies with **Scikit-learn `IsolationForest` + Z-scores**, produces evidence-grounded Root Cause Analysis (configurable LLM + deterministic fallback), exposes **14 gateway-scoped MCP tools**, and orchestrates human-approved simulated remediation and post-incident reporting.
 
 > **Safety Notice:** PayPulse AI operates exclusively on synthetic payment data. It does not integrate with real UPI/card rails and never collects real credentials, PINs, or OTPs.
 
@@ -41,6 +41,7 @@ PayPulse AI is a modular, microservices-based AI SRE platform for financial infr
 - [Change-Correlation & Canary Rollback](file:///Users/shaik/Desktop/DevOpsProjects/PayPulse_AI/docs/deployment-correlation.md)
 - [Database Pool & Slow-Query Inspector](file:///Users/shaik/Desktop/DevOpsProjects/PayPulse_AI/docs/db-inspector.md)
 - [PayPulse MCP Server](file:///Users/shaik/Desktop/DevOpsProjects/PayPulse_AI/docs/mcp-server.md)
+- [Complete Features & Services Reference](file:///Users/shaik/Desktop/DevOpsProjects/PayPulse_AI/docs/features%20and%20services/README.md)
 
 ---
 
