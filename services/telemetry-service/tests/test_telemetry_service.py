@@ -120,3 +120,13 @@ async def test_ingest_metrics_aggregation_and_service_health(test_app):
     assert by_name["auth-gateway"]["status"] == "HEALTHY"
     assert by_name["payment-service"]["status"] == "CRITICAL"
     assert by_name["payment-service"]["active_scenario"] == "failure_spike"
+
+    # Verify SLO burn-rate endpoint
+    slo_res = await client.get("/api/v1/telemetry/slo?service=payment-service")
+    assert slo_res.status_code == 200
+    slo = slo_res.json()
+    assert slo["service_name"] == "payment-service"
+    assert slo["burn_rate"] >= 6.0
+    assert slo["deployment_frozen"] is True
+    assert slo["slo_status"] == "CRITICAL_BURN"
+    assert len(slo["history"]) == 1

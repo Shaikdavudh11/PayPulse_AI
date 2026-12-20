@@ -93,6 +93,33 @@ export const paypulseApi = {
     }),
 
   // Telemetry Service via Nginx Gateway (/api/telemetry/*)
+  getSLOStatus: (service = "payment-service", availabilityTarget = 99.5, p95Target = 250) =>
+    apiRequest<{
+      service_name: string;
+      window_minutes: number;
+      availability_target_pct: number;
+      p95_latency_target_ms: number;
+      current_success_rate_pct: number;
+      avg_p95_latency_ms: number;
+      latency_slo_met: boolean;
+      error_budget_consumed_pct: number;
+      error_budget_remaining_pct: number;
+      burn_rate: number;
+      slo_status: "HEALTHY" | "WARNING_BURN" | "CRITICAL_BURN";
+      deployment_frozen: boolean;
+      sample_count: number;
+      recommendation: string;
+      history: Array<{
+        timestamp: string;
+        success_rate_pct: number;
+        p95_latency_ms: number;
+        burn_rate: number;
+        scenario: string | null;
+      }>;
+      generated_at: string;
+    }>(
+      `/api/telemetry/slo?service=${encodeURIComponent(service)}&availability_target=${availabilityTarget}&p95_latency_target_ms=${p95Target}`
+    ),
   getTelemetryMetrics: (service?: string, windowMinutes = 60, limit = 60) => {
     const qs = new URLSearchParams({
       window_minutes: String(windowMinutes),

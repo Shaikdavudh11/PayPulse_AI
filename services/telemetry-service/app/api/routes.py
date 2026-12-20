@@ -133,3 +133,93 @@ async def list_telemetry_events(
         limit=limit,
         offset=offset,
     )
+
+
+@router.get("/slo")
+async def get_slo_status(
+    service: str = Query(default="payment-service"),
+    availability_target: float = Query(default=99.5, ge=50.0, le=99.99),
+    p95_latency_target_ms: float = Query(default=250.0, ge=10.0, le=30000.0),
+    window_minutes: int = Query(default=60, ge=1, le=10080),
+    session: AsyncSession = Depends(get_db_session),
+) -> dict[str, Any]:
+    """Compute live SLO compliance, error budget remaining, burn rate, and deployment freeze status."""
+    stmt = select(TelemetryMetric).where(TelemetryMetric.service_name == service)
+    cutoff = TelemetryProcessor.window_cutoff(window_minutes)
+    if cutoff is not None:
+        stmt = stmt.where(TelemetryMetric.timestamp >= cutoff)
+
+    rows = (
+        await session.execute(stmt.order_by(desc(TelemetryMetric.timestamp), desc(TelemetryMetric.id)).limit(100))
+    ).scalars().all()
+
+    allowed_error_rate = max(0.0001, (100.0 - availability_target) / 100.0)
+    if not rows:
+        return {
+            "service_name": service,
+            "window_minutes": window_minutes,
+            "availability_target_pct": availability_target,
+            "p95_latency_target_ms": p95_latency_target_ms,
+            "current_success_rate_pct": 100.0,
+            "avg_p95_latency_ms": 0.0,
+            "latency_slo_met": True,
+            "error_budget_consumed_pct": 0.0,
+            "error_budget_remaining_pct": 100.0,
+            "burn_rate": 0.0,
+            "slo_status": "HEALTHY",
+            "deployment_frozen": False,
+            "sample_count": 0,
+            "recommendation": "No degradation detected. Releases are permitted.",
+            "history": [],
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+        }
+
+    n = len(rows)
+    avg_failure_rate = sum(r.failure_rate for r in rows) / n
+    current_success_rate = round((1.0 - avg_failure_rate) * 100.0, 2)
+    avg_p95 = round(sum(r.p95_latency_ms for r in rows) / n, 2)
+    burn_rate = round(avg_failure_rate / allowed_error_rate, 2)
+    consumed_pct = round(min(100.0, (avg_failure_rate / allowed_error_rate) * 100.0), 2)
+    remaining_pct = round(max(0.0, 100.0 - consumed_pct), 2)
+    latency_slo_met = avg_p95 <= p95_latency_target_ms
+    deployment_frozen = bool(burn_rate >= 6.0 or remaining_pct <= 10.0)
+
+    if deployment_frozen:
+        slo_status = "CRITICAL_BURN"
+        recommendation = "Freeze non-emergency deployments immediately. Mitigate active incident before resuming releases."
+    elif burn_rate >= 2.0 or not latency_slo_met:
+        slo_status = "WARNING_BURN"
+        recommendation = "Monitor closely and pause risky canary promotions until burn rate falls below 2.0x."
+    else:
+        slo_status = "HEALTHY"
+        recommendation = "Error budget is healthy. Safe to continue normal deployment cadence."
+
+    history = [
+        {
+            "timestamp": r.timestamp.isoformat(),
+            "success_rate_pct": round((1.0 - r.failure_rate) * 100.0, 2),
+            "p95_latency_ms": round(r.p95_latency_ms, 2),
+            "burn_rate": round(r.failure_rate / allowed_error_rate, 2),
+            "scenario": r.scenario,
+        }
+        for r in reversed(rows[:25])
+    ]
+
+    return {
+        "service_name": service,
+        "window_minutes": window_minutes,
+        "availability_target_pct": availability_target,
+        "p95_latency_target_ms": p95_latency_target_ms,
+        "current_success_rate_pct": current_success_rate,
+        "avg_p95_latency_ms": avg_p95,
+        "latency_slo_met": latency_slo_met,
+        "error_budget_consumed_pct": consumed_pct,
+        "error_budget_remaining_pct": remaining_pct,
+        "burn_rate": burn_rate,
+        "slo_status": slo_status,
+        "deployment_frozen": deployment_frozen,
+        "sample_count": n,
+        "recommendation": recommendation,
+        "history": history,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+    }
