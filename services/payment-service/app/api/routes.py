@@ -273,3 +273,101 @@ async def simulate_rollback(
         "deployment": entry,
         "history": state["history"][:20],
     }
+
+
+@router.get("/payments/db-diagnostics")
+async def get_db_diagnostics(
+    simulator: PaymentSimulator = Depends(get_simulator),
+) -> dict:
+    """Return synthetic PostgreSQL connection pool and slow-query diagnostics."""
+    scen = simulator.get_status().active_scenario
+    profile = SCENARIO_PROFILES[scen]
+    pool_size = 50
+    active_conn = int(round(pool_size * profile.db_connection_utilization))
+    idle_in_tx = max(1, int(active_conn * (0.45 if scen == PaymentScenario.FAILURE_SPIKE else 0.08)))
+    waiting = 18 if scen == PaymentScenario.FAILURE_SPIKE else (6 if scen == PaymentScenario.SERVICE_OUTAGE else 0)
+    lock_wait_ms = 840.0 if scen == PaymentScenario.FAILURE_SPIKE else (410.0 if scen == PaymentScenario.HIGH_LATENCY else 4.2)
+
+    if scen == PaymentScenario.FAILURE_SPIKE:
+        slow_queries = [
+            {
+                "pid": 4182,
+                "state": "idle in transaction",
+                "duration_ms": 1842.5,
+                "wait_event": "Lock:transactionid",
+                "query": "SELECT * FROM payments.payment_transactions WHERE status = 'PENDING' FOR UPDATE",
+            },
+            {
+                "pid": 4195,
+                "state": "active",
+                "duration_ms": 1120.8,
+                "wait_event": "LWLock:BufferMapping",
+                "query": "UPDATE payments.payment_transactions SET status = 'TIMEOUT' WHERE latency_ms > 1500",
+            },
+            {
+                "pid": 4201,
+                "state": "active",
+                "duration_ms": 945.2,
+                "wait_event": "Client:ClientRead",
+                "query": "SELECT count(*) FROM payments.payment_transactions WHERE scenario = 'failure_spike'",
+            },
+        ]
+    elif scen == PaymentScenario.HIGH_LATENCY:
+        slow_queries = [
+            {
+                "pid": 4011,
+                "state": "active",
+                "duration_ms": 620.4,
+                "wait_event": "IO:DataFileRead",
+                "query": "SELECT * FROM payments.payment_transactions ORDER BY created_at DESC LIMIT 200",
+            }
+        ]
+    else:
+        slow_queries = [
+            {
+                "pid": 3890,
+                "state": "idle",
+                "duration_ms": 11.3,
+                "wait_event": "None",
+                "query": "SELECT 1",
+            }
+        ]
+
+    status_label = "CRITICAL" if profile.db_connection_utilization >= 0.85 else ("DEGRADED" if profile.db_connection_utilization >= 0.65 else "HEALTHY")
+
+    return {
+        "database": "payments (PostgreSQL 16 synthetic diagnostics)",
+        "active_scenario": scen.value,
+        "status": status_label,
+        "pool_size": pool_size,
+        "active_connections": active_conn,
+        "idle_in_transaction": idle_in_tx,
+        "waiting_requests": waiting,
+        "utilization_pct": round(profile.db_connection_utilization * 100.0, 1),
+        "avg_lock_wait_ms": lock_wait_ms,
+        "slow_queries": slow_queries,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+@router.post("/simulator/db/drain")
+async def drain_db_pool(
+    request: Request,
+    simulator: PaymentSimulator = Depends(get_simulator),
+) -> dict:
+    """Simulate draining idle-in-transaction DB connections and restoring healthy pool utilization."""
+    corr_id = getattr(request.state, "correlation_id", "db-drain")
+    await simulator.activate_scenario(
+        scenario=PaymentScenario.NORMAL,
+        seed=42,
+        immediate_batch=15,
+        correlation_id=corr_id,
+    )
+    return {
+        "action": "drain_idle_in_transaction_connections",
+        "status": "HEALTHY",
+        "new_utilization_pct": 32.0,
+        "active_scenario": "normal",
+        "message": "Drained stuck connections and restored PostgreSQL connection pool to healthy baseline.",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }

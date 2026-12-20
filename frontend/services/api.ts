@@ -120,6 +120,31 @@ export const paypulseApi = {
     apiRequest<unknown>("/api/payments/simulator/rollback", {
       method: "POST",
     }),
+  getDBDiagnostics: () =>
+    apiRequest<{
+      database: string;
+      active_scenario: string;
+      status: "HEALTHY" | "DEGRADED" | "CRITICAL";
+      pool_size: number;
+      active_connections: number;
+      idle_in_transaction: number;
+      waiting_requests: number;
+      utilization_pct: number;
+      avg_lock_wait_ms: number;
+      slow_queries: Array<{
+        pid: number;
+        state: string;
+        duration_ms: number;
+        wait_event: string;
+        query: string;
+      }>;
+      generated_at: string;
+    }>("/api/payments/db-diagnostics"),
+  drainDBPool: () =>
+    apiRequest<{ message: string; status: string; new_utilization_pct: number }>(
+      "/api/payments/simulator/db/drain",
+      { method: "POST" }
+    ),
 
   // Telemetry Service via Nginx Gateway (/api/telemetry/*)
   getSLOStatus: (service = "payment-service", availabilityTarget = 99.5, p95Target = 250) =>

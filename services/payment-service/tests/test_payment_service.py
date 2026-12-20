@@ -175,3 +175,22 @@ async def test_deployment_and_canary_rollback_flow(test_app):
     assert rb["rolled_back_from"] == "v2.4.1"
     assert rb["deployment"]["action"] == "rollback"
     assert rb["deployment"]["status"] == "HEALTHY"
+
+
+async def test_db_diagnostics_and_pool_drain(test_app):
+    client, _ = test_app
+
+    await client.post("/api/v1/simulator/scenarios/failure_spike", json={"seed": 42, "immediate_batch": 10})
+    diag = (await client.get("/api/v1/payments/db-diagnostics")).json()
+    assert diag["status"] == "CRITICAL"
+    assert diag["utilization_pct"] >= 90.0
+    assert diag["waiting_requests"] > 0
+    assert len(diag["slow_queries"]) >= 1
+
+    drained = (await client.post("/api/v1/simulator/db/drain")).json()
+    assert drained["status"] == "HEALTHY"
+    assert drained["active_scenario"] == "normal"
+
+    diag_after = (await client.get("/api/v1/payments/db-diagnostics")).json()
+    assert diag_after["status"] == "HEALTHY"
+    assert diag_after["utilization_pct"] < 50.0
