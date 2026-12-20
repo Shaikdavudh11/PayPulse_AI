@@ -1,7 +1,7 @@
 # PayPulse AI
 
-**Intelligent Payment Reliability & Incident Response Platform**  
-*Detect Early. Diagnose Faster. Keep Payments Running.*  
+**Intelligent Payment Reliability & Incident Response Platform**
+*Detect Early. Diagnose Faster. Keep Payments Running.*
 Built by **Team SRE Guardians**
 
 ---
@@ -30,13 +30,17 @@ PayPulse AI is a modular, microservices-based AI SRE platform for financial infr
 
 ## Documentation
 
-- [Local Setup & Run Guide](file:///Users/shaik/Desktop/DevOpsProjects/PayPulse_AI/docs/local-setup.md)
-- [System Architecture & Service Boundaries](file:///Users/shaik/Desktop/DevOpsProjects/PayPulse_AI/docs/architecture.md)
-- [API Contracts & Endpoint Reference](file:///Users/shaik/Desktop/DevOpsProjects/PayPulse_AI/docs/api-documentation.md)
-- [Security Architecture & Controls](file:///Users/shaik/Desktop/DevOpsProjects/PayPulse_AI/docs/security.md)
-- [Local & Cloud Deployment Guide](file:///Users/shaik/Desktop/DevOpsProjects/PayPulse_AI/docs/deployment.md)
+- [Local Setup &amp; Run Guide](file:///Users/shaik/Desktop/DevOpsProjects/PayPulse_AI/docs/local-setup.md)
+- [System Architecture &amp; Service Boundaries](file:///Users/shaik/Desktop/DevOpsProjects/PayPulse_AI/docs/architecture.md)
+- [API Contracts &amp; Endpoint Reference](file:///Users/shaik/Desktop/DevOpsProjects/PayPulse_AI/docs/api-documentation.md)
+- [Security Architecture &amp; Controls](file:///Users/shaik/Desktop/DevOpsProjects/PayPulse_AI/docs/security.md)
+- [Local &amp; Cloud Deployment Guide](file:///Users/shaik/Desktop/DevOpsProjects/PayPulse_AI/docs/deployment.md)
 - [Hackathon Demonstration Guide](file:///Users/shaik/Desktop/DevOpsProjects/PayPulse_AI/docs/demo-guide.md)
 - [Known Limitations](file:///Users/shaik/Desktop/DevOpsProjects/PayPulse_AI/docs/known-limitations.md)
+- [SLO & Error Budget Burn-Rate Engine](file:///Users/shaik/Desktop/DevOpsProjects/PayPulse_AI/docs/slo-and-error-budget.md)
+- [Change-Correlation & Canary Rollback](file:///Users/shaik/Desktop/DevOpsProjects/PayPulse_AI/docs/deployment-correlation.md)
+- [Database Pool & Slow-Query Inspector](file:///Users/shaik/Desktop/DevOpsProjects/PayPulse_AI/docs/db-inspector.md)
+- [PayPulse MCP Server](file:///Users/shaik/Desktop/DevOpsProjects/PayPulse_AI/docs/mcp-server.md)
 
 ---
 
@@ -50,18 +54,3 @@ python3 scripts/verify_e2e.py
 ```
 
 Open `http://localhost:3000/dashboard` to explore the UI, or see [docs/deployment.md](file:///Users/shaik/Desktop/DevOpsProjects/PayPulse_AI/docs/deployment.md) for custom port overrides, Kubernetes, and Terraform setup.
-
----
-
-## Implementation Progress
-
-- [x] **Phase 1:** Repository setup, architecture design, API contracts, event schemas, and service boundaries
-- [x] **Phase 2:** Payment Simulation Service (`services/payment-service`)
-- [x] **Phase 3:** Telemetry Service & Event Processing (`services/telemetry-service`)
-- [x] **Phase 4:** AI Engine (`services/ai-engine`)
-- [x] **Phase 5:** Incident Management Service (`services/incident-service`)
-- [x] **Phase 6:** Frontend SaaS Dashboard (`frontend/`)
-- [x] **Phase 7:** Docker Compose & Local Integration Testing (`docker-compose.yml`, Nginx Gateway, PostgreSQL migrations)
-- [x] **Phase 8:** Observability (Prometheus, Grafana, Loki, OpenTelemetry), Security Hardening & GitHub Actions CI/CD
-- [x] **Phase 9:** Kubernetes Manifests (`infrastructure/kubernetes/`) & Modular Terraform (`infrastructure/terraform/`)
-- [x] **Phase 10:** Final Documentation & End-to-End Hackathon Demo
